@@ -1,3 +1,5 @@
+# Vibe coded, beware before use
+
 # HID lighting under Wine
 
 The [Beatmania IIDX](https://pages.omaera.org/arcade-linux/konami/iidx/) page lists
