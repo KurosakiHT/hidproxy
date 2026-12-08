@@ -17,10 +17,9 @@ The steps assume the [Environment setup](https://pages.omaera.org/arcade-linux/k
 of the IIDX page is done, and use its `$WINEPREFIX`, `$GAMEDIR` and `spice64wine.exe` names.
 If your spice executable is called something else, use that name instead.
 
-!!! info
-
-    The fix only touches HID devices you list and only the spice executable. Other
-    games in the same prefix are unaffected.
+> [!NOTE]
+> The fix only touches HID devices you list and only the spice executable. Other
+> games in the same prefix are unaffected.
 
 ## Why it doesn't work
 
@@ -38,35 +37,36 @@ There are three separate problems. All three must be fixed:
    asynchronously after `wineserver` starts. If spice starts first, it doesn't find the
    controller, and the bindings show as *device missing*.
 
-??? note "How to confirm each problem yourself"
+<details>
+<summary>How to confirm each problem yourself</summary>
 
-    - `WINEDEBUG=trace+hid wine ...` prints `ignoring non-hidraw device 1ccf:8048` while
-      problem 1 is present, and `creating hidraw device 1ccf:8048` once it's fixed.
-    - Writing to the device directly from Linux proves the controller and kernel work.
-      This turns every light on for a moment. Use the report ID and size of your own device:
+- `WINEDEBUG=trace+hid wine ...` prints `ignoring non-hidraw device 1ccf:8048` while
+  problem 1 is present, and `creating hidraw device 1ccf:8048` once it's fixed.
+- Writing to the device directly from Linux proves the controller and kernel work.
+  This turns every light on for a moment. Use the report ID and size of your own device:
 
-        ```sh
-        python3 -c "import os; fd=os.open('/dev/hidrawN', os.O_RDWR); os.write(fd, bytes([2]+[0xff]*15))"
-        ```
+  ```sh
+  python3 -c "import os; fd=os.open('/dev/hidrawN', os.O_RDWR); os.write(fd, bytes([2]+[0xff]*15))"
+  ```
 
-    - Starting Wine from a stopped `wineserver` and listing HID devices straight away
-      shows fewer devices than a few seconds later (problem 3).
+- Starting Wine from a stopped `wineserver` and listing HID devices straight away
+  shows fewer devices than a few seconds later (problem 3).
+
+</details>
 
 ## Pre-requisites
 
 In addition to the IIDX page's pre-requisites, you need `clang`, `lld` and `llvm` to build
 a small DLL:
 
-=== "Arch Linux"
+**Arch Linux:**
 
-    ```sh
-    sudo pacman -S clang lld llvm
-    ```
+```sh
+sudo pacman -S clang lld llvm
+```
 
-=== "Other distributions"
-
-    Install your distribution's `clang`, `lld` and `llvm` packages. Only Arch-based systems
-    were tested.
+**Other distributions:** install your distribution's `clang`, `lld` and `llvm` packages.
+Only Arch-based systems were tested.
 
 You also need your controller's USB vendor and product ID:
 
@@ -92,10 +92,9 @@ sudo udevadm control --reload
 sudo udevadm trigger
 ```
 
-!!! warning
-
-    Keep the number below `73`. The `uaccess` tag only takes effect if the rule runs
-    before `73-seat-late.rules`.
+> [!WARNING]
+> Keep the number below `73`. The `uaccess` tag only takes effect if the rule runs
+> before `73-seat-late.rules`.
 
 Check that your user can read and write the node:
 
@@ -113,10 +112,9 @@ wine reg add 'HKLM\System\CurrentControlSet\Services\WineBus' /v EnableHidraw /t
 wineserver -w
 ```
 
-!!! warning
-
-    Let `wineserver -w` finish instead of killing the server with `wineserver -k`.
-    Registry changes are only saved to disk when the server exits normally.
+> [!WARNING]
+> Let `wineserver -w` finish instead of killing the server with `wineserver -k`.
+> Registry changes are only saved to disk when the server exits normally.
 
 For several devices, add one `VID:PID` per line to the `EnableHidraw` value with `wine regedit`.
 
@@ -248,17 +246,17 @@ wine reg add 'HKCU\Software\Wine\AppDefaults\spice64wine.exe\DllOverrides' /v hi
 wineserver -w
 ```
 
-!!! warning "Put the DLLs next to the executable, not in `modules`"
+> [!WARNING]
+> **Put the DLLs next to the executable, not in `modules`.**
+> `WINEDLLPATH` is searched **after** Wine's own DLL directory, so a `hid.dll` in
+> `$GAMEDIR/modules` is never used: Wine always finds its own `hid.dll` first. The proxy
+> has to sit in `$GAMEDIR`, next to `spice64wine.exe`, together with the override above.
 
-    `WINEDLLPATH` is searched **after** Wine's own DLL directory, so a `hid.dll` in
-    `$GAMEDIR/modules` is never used: Wine always finds its own `hid.dll` first. The proxy
-    has to sit in `$GAMEDIR`, next to `spice64wine.exe`, together with the override above.
-
-!!! warning "64-bit only"
-
-    The proxy is 64-bit. A 32-bit executable such as a standalone `spicecfg.exe` skips it
-    without any error and still has broken lights. Configure with `wine spice64wine.exe -cfg`
-    as the IIDX page does.
+> [!WARNING]
+> **64-bit only.**
+> The proxy is 64-bit. A 32-bit executable such as a standalone `spicecfg.exe` skips it
+> without any error and still has broken lights. Configure with `wine spice64wine.exe -cfg`
+> as the IIDX page does.
 
 ## 4. Wait for the controller before starting spice
 
@@ -296,10 +294,9 @@ wine cmd /c "ping -n 6 127.0.0.1 >nul" </dev/null >/dev/null 2>&1
 wine spice64wine.exe -cfg
 ```
 
-!!! warning
-
-    Don't use `wineserver -p` for this. The server can stay alive indefinitely, and any
-    `wineserver -w` afterwards then never returns.
+> [!WARNING]
+> Don't use `wineserver -p` for this. The server can stay alive indefinitely, and any
+> `wineserver -w` afterwards then never returns.
 
 ## 5. Bind buttons and lights
 
@@ -322,13 +319,12 @@ by one RGB zone:
 | P1 6 | 6 | | Turntable P1 B | 15 |
 | P1 7 | 7 | | | |
 
-!!! info
-
-    The prebuilt `pocket-iidx` firmware reports 15 light values (12 buttons + 1 RGB zone),
-    while the `WS2812B_LED_ZONES 2` in the repository source would give 18. spice2x may
-    still list *Instance 16–18*; they do nothing.
-    The firmware falls back to reactive lighting (a button lights up while pressed) when it
-    receives no light data for 1 second.
+> [!NOTE]
+> The prebuilt `pocket-iidx` firmware reports 15 light values (12 buttons + 1 RGB zone),
+> while the `WS2812B_LED_ZONES 2` in the repository source would give 18. spice2x may
+> still list *Instance 16–18*; they do nothing.
+> The firmware falls back to reactive lighting (a button lights up while pressed) when it
+> receives no light data for 1 second.
 
 ## Troubleshooting
 
