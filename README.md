@@ -75,3 +75,7 @@ Needs `clang lld llvm` (`sudo pacman -S clang lld llvm`).
 | Device found, lights dead | `WINEDEBUG=+loaddll wine spice64wine.exe -cfg 2>&1 \| grep -i 'hid.*dll'` must show `$GAMEDIR\HID.DLL … native` and `hid_wine.dll`. `system32\hid.dll … builtin` means a wrong exe name in the override, or a 32-bit exe. |
 | Broke after a Wine upgrade | Re-run `build.sh`. |
 | Still nothing | Test the controller from Linux (use your own report ID and size): `python3 -c "import os; fd=os.open('/dev/hidrawN', os.O_RDWR); os.write(fd, bytes([2]+[0xff]*15))"` |
+
+## License
+
+[GPL-3.0](LICENSE)
