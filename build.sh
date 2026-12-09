@@ -1,10 +1,11 @@
 #!/bin/sh
 # Rebuild the 64-bit hid.dll proxy (fills HID report IDs like Windows) and install it next to spice64.exe.
 # Re-run after a wine upgrade so hid_wine.dll matches the new wine.
+# Usage: GAMEDIR=/path/to/contents ./build.sh
 set -e
 cd "$(dirname "$0")"
 W=/usr/lib/wine/x86_64-windows
-C=/media/sonic/Arcade/LDJ-2025091700/contents
+C=${GAMEDIR:?set GAMEDIR to your game contents directory}
 { echo "LIBRARY hid"; echo "EXPORTS"
   for e in $(llvm-readobj --coff-exports $W/hid.dll | sed -n 's/.*Name: //p'); do
     case $e in
